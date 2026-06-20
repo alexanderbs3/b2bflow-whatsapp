@@ -20,6 +20,8 @@ insert into contacts (name, phone) values
 
 alter table public.contacts enable row level security;
 
+drop policy if exists "contacts_select_anon" on public.contacts;
+
 create policy "contacts_select_anon"
   on public.contacts
   for select
@@ -43,7 +45,11 @@ Use a chave pública `anon` da aba Legacy neste projeto. Nunca coloque a `Secret
 
 ## 3) Como rodar
 
-1. Clone o projeto
+1. Clone o projeto:
+   ```bash
+   git clone https://github.com/alexanderbs3/b2bflow-whatsapp.git
+   cd b2bflow-whatsapp
+   ```
 2. Crie um ambiente virtual:
    ```bash
    python -m venv .venv
@@ -63,6 +69,8 @@ Use a chave pública `anon` da aba Legacy neste projeto. Nunca coloque a `Secret
    python main.py
    ```
 
+Cada execução processa novamente até 3 contatos. Portanto, execute o script apenas quando desejar realizar um novo envio.
+
 ## 4) Exemplo de saída esperada
 
 ```text
@@ -70,9 +78,15 @@ Use a chave pública `anon` da aba Legacy neste projeto. Nunca coloque a `Secret
 2026-06-19 10:00:01 INFO Cliente do Supabase inicializado com sucesso.
 2026-06-19 10:00:02 INFO Foram encontrados 3 contatos para processamento.
 2026-06-19 10:00:03 INFO Processando contato: Ana Silva (5511999990001)
-2026-06-19 10:00:04 INFO Mensagem enviada com sucesso para 5511999990001 (Ana Silva).
-2026-06-19 10:00:05 INFO Processo concluído. Contatos enviados: 1.
+2026-06-19 10:00:04 INFO Mensagem aceita pela Z-API para 5511999990001 (Ana Silva). messageId=ABC123
+2026-06-19 10:00:05 INFO Processando contato: Carlos Pereira (5511888880002)
+2026-06-19 10:00:06 INFO Mensagem aceita pela Z-API para 5511888880002 (Carlos Pereira). messageId=DEF456
+2026-06-19 10:00:07 INFO Processando contato: Maria Souza (5511777770003)
+2026-06-19 10:00:08 INFO Mensagem aceita pela Z-API para 5511777770003 (Maria Souza). messageId=GHI789
+2026-06-19 10:00:09 INFO Processo concluído. Mensagens aceitas pela Z-API: 3.
 ```
+
+O `messageId` confirma que a Z-API aceitou a solicitação. A confirmação de entrega no WhatsApp exige acompanhamento por webhook de status da mensagem.
 
 ## 5) Estrutura do projeto
 
