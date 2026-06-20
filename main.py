@@ -1,6 +1,5 @@
 import logging
 import os
-from datetime import datetime
 from typing import Any, Dict, List
 
 import requests
@@ -16,6 +15,8 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
 )
+logger = logging.getLogger(__name__)
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 REQUIRED_ENV_VARS = [
     "SUPABASE_URL",
@@ -28,7 +29,7 @@ REQUIRED_ENV_VARS = [
 
 def log_event(level: int, message: str, **extra: Any) -> None:
     """Log messages with a consistent timestamp format."""
-    logging.log(level, message, extra=extra)
+    logger.log(level, message, extra=extra)
 
 
 def validate_env() -> Dict[str, str]:
@@ -80,7 +81,7 @@ def fetch_contacts(client: Any) -> List[Dict[str, str]]:
         return data
     except Exception as exc:
         log_event(logging.ERROR, f"Erro ao buscar contatos no Supabase: {exc}")
-        return []
+        raise
 
 
 def send_message(phone: str, name: str, config: Dict[str, str]) -> bool:
@@ -180,7 +181,7 @@ def main() -> None:
             log_event(logging.WARNING, "Nenhum contato encontrado para envio.")
             return
 
-        sent_count = 0
+        accepted_count = 0
         for contact in contacts:
             name = str(contact.get("name", "")).strip()
             phone = str(contact.get("phone", "")).strip()
@@ -198,11 +199,14 @@ def main() -> None:
             )
 
             if send_message(phone, name, config):
-                sent_count += 1
+                accepted_count += 1
 
         log_event(
             logging.INFO,
-            f"Processo concluído. Contatos enviados: {sent_count}.",
+            (
+                "Processo concluído. Mensagens aceitas pela Z-API: "
+                f"{accepted_count}."
+            ),
         )
     except ValueError as exc:
         log_event(logging.CRITICAL, str(exc))
